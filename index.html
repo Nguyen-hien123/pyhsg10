@@ -1586,6 +1586,7 @@ async function dangNhap(){
 async function dangXuat(epBuoc){
   if (!epBuoc && PHIEN && (S.ban.length || S.choCham.length)){ trangThaiDB('· đang lưu…'); await dongBo(); }
   if (!epBuoc && PHIEN && (S.ban.length || S.choCham.length) && !confirm('Chưa lưu được hết về máy cô (mất mạng?). Vẫn đăng xuất? Bài làm vẫn còn trên máy này.')) return;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
   PHIEN = null; try { sessionStorage.removeItem('pyhsg10:phien'); localStorage.removeItem('pyhsg10:phien-nho'); } catch(e) {}
   napS(); hienNguoi(); di('lo-trinh'); moDangNhap();
 }
@@ -2406,7 +2407,7 @@ async function xemHS(m){
   const cham = r.cham.slice().reverse();
   $('#hsNoiDung').innerHTML = `<h3>Bài đã làm (${ids.length})</h3>` + (ids.length ? ids.map(id => { const c = r.code[id], ok = c.tong && +c.dat === +c.tong;
       return `<details style="margin:6px 0"><summary style="cursor:pointer"><b>${esc(tenBai(id))}</b> <span class="mo">(${esc(id)})</span> — <span style="color:${ok ? 'var(--dung)' : 'var(--cham)'}">${c.tong ? esc(c.dat) + '/' + esc(c.tong) + ' test' : 'chưa chấm'}</span> <span class="mo" style="font-size:13px">· ${ngGio(c.luc)}</span></summary><pre class="mau">${esc(c.code)}</pre></details>`; }).join('') : '<p class="mo">Em chưa làm bài nào.</p>')
-    + `<h3>Các lần chấm gần đây</h3>` + (cham.length ? '<table class="bang"><tr><th>Giờ</th><th>Bài</th><th>Lần</th><th>Đúng</th><th>Thời gian</th><th>Test sai</th></tr>' + cham.map(c => `<tr><td style="white-space:nowrap">${ngGio(c.luc)}</td><td>${esc(tenBai(c.bai))}${c.nn === 'cpp' ? '<span class="nnTag">C++</span>' : ''}</td><td>${c.lan || 1}</td><td>${c.dat}/${c.tong}</td><td>${c.phut == null ? '–' : so1(c.phut) + ' ph'}</td><td style="font-size:13.5px">${esc(c.sai) || '<span style="color:var(--dung)">—</span>'}</td></tr>`).join('') + '</table>' : '<p class="mo">Chưa có lần chấm nào.</p>')
+    + `<h3>Các lần chấm gần đây</h3>` + (cham.length ? '<div style="overflow-x:auto"><table class="bang"><tr><th>Giờ</th><th>Bài</th><th>Lần</th><th>Đúng</th><th>Thời gian</th><th>Test sai</th></tr>' + cham.map(c => `<tr><td style="white-space:nowrap">${ngGio(c.luc)}</td><td>${esc(tenBai(c.bai))}${c.nn === 'cpp' ? '<span class="nnTag">C++</span>' : ''}</td><td>${c.lan || 1}</td><td>${c.dat}/${c.tong}</td><td>${c.phut == null ? '–' : so1(c.phut) + ' ph'}</td><td style="font-size:13.5px;min-width:220px">${esc(c.sai) || '<span style="color:var(--dung)">—</span>'}</td></tr>`).join('') + '</table></div>' : '<p class="mo">Chưa có lần chấm nào.</p>')
     + '<h3>Các lượt thi thử</h3>' + ((r.thi || []).length ? '<table class="bang"><tr><th>Đề</th><th>Lần</th><th>Bắt đầu</th><th>Thời gian</th><th>Điểm ước</th></tr>' + r.thi.slice().reverse().map(t => `<tr><td>${esc(t.de)}</td><td>${t.lan}</td><td>${ngGio(t.batDau)}</td><td>${so1(t.phut)} ph</td><td><b>${so1(t.diem)}</b>/20</td></tr>`).join('') + '</table>' : '<p class="mo">Chưa có lượt thi nào kết thúc.</p>');
 }
 $('#bCoMoi').onclick = () => veTrangCo();
