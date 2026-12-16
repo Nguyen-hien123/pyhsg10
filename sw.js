@@ -1,6 +1,6 @@
 // Bộ nhớ đệm để app mở được khi không có mạng. Mạng trước (lấy bản mới), mất mạng thì dùng bản đã lưu.
 // Không đụng tới yêu cầu gửi về máy cô (Google Apps Script) — các yêu cầu đó luôn đi thẳng ra mạng.
-const BAN = 'pyhsg10-1a0f374f';
+const BAN = 'pyhsg10-bd9bc235';
 const TEP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
