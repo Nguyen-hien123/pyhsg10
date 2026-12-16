@@ -267,7 +267,7 @@ dialog input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--v
      <ol style="margin:0;padding-left:20px">
       <li>Đọc phần <b>kiến thức</b> và <b>khung mẫu</b> của chủ đề.</li>
       <li>Chọn ngôn ngữ <b>🐍 Python</b> hoặc <b>⚙️ C++</b> ở góc trên (đổi lúc nào cũng được, code mỗi ngôn ngữ lưu riêng).</li>
-      <li>Tự viết bài, bấm <b>▶ Chạy ví dụ</b>, rồi <b>✔ Chấm</b>. Trước khi bấm <b>🧪 Bộ test</b>, <b>tự nghĩ 2–3 test khó</b> (nhỏ nhất · lớn nhất · đặc biệt), rồi mới mở bộ test ra so — đi thi, test thật bị giấu.</li>
+      <li>Tự viết bài, bấm <b>▶ Chạy ví dụ</b>, rồi <b>✔ Chấm</b>. Test chấm được <b>giữ kín</b> như đi thi — em <b>tự nghĩ test khó</b> (nhỏ nhất · lớn nhất · đặc biệt) rồi bấm <b>🧪 Tự thử test</b> để chạy.</li>
       <li>Test đỏ: xem <b>đầu vào – mong đợi – của em</b> và khung <b>🔎 Chỗ cần xem lại</b> — app chỉ ra dòng code nghi sai, không đưa lời giải.</li>
      </ol>
     </div>
@@ -307,7 +307,7 @@ dialog input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--v
      <button class="nut" id="bCham">✔ Chấm tất cả test</button>
      <button class="nut phu" id="bKhung" title="Chèn khung đọc/ghi tệp">⧉ Khung</button>
      <button class="nut phu" id="bGoiY">💡 Gợi ý</button>
-     <button class="nut phu" id="bBoTest" title="Xem toàn bộ test của bài">🧪 Bộ test</button>
+     <button class="nut phu" id="bBoTest" title="Chạy chương trình với dữ liệu em tự nghĩ">🧪 Tự thử test</button>
      <button class="nut phu an" id="bLoiGiai" title="Chỉ tài khoản giáo viên thấy">📘 Lời giải mẫu</button>
      <button class="nut phu" id="bLamLaiBai" title="Bắt đầu lại bài này từ khung trống (nhật ký vẫn giữ)">↺ Làm lại bài</button>
      <button class="nut vang an" id="bNop">📤 Nộp bài</button>
@@ -1587,6 +1587,7 @@ async function dangXuat(epBuoc){
   if (!epBuoc && PHIEN && (S.ban.length || S.choCham.length)){ trangThaiDB('· đang lưu…'); await dongBo(); }
   if (!epBuoc && PHIEN && (S.ban.length || S.choCham.length) && !confirm('Chưa lưu được hết về máy cô (mất mạng?). Vẫn đăng xuất? Bài làm vẫn còn trên máy này.')) return;
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  Object.keys(ketQuaGan).forEach(k => delete ketQuaGan[k]);
   PHIEN = null; try { sessionStorage.removeItem('pyhsg10:phien'); localStorage.removeItem('pyhsg10:phien-nho'); } catch(e) {}
   napS(); hienNguoi(); di('lo-trinh'); moDangNhap();
 }
@@ -1825,14 +1826,14 @@ function moBai(id, tuyChon){
   $('#baiDe').innerHTML = `<h2>${esc(b.ten)} <span class="mo mono" style="font-size:15px">(${TEP(b)}.${DUOI().toUpperCase()})</span></h2>
     <p>${b.de}</p><h3>Dữ liệu vào: <code>${TEP(b)}.INP</code></h3><p>${b.vao}</p><h3>Kết quả: <code>${TEP(b)}.OUT</code></h3><p>${b.ra}</p>
     <h3>Giới hạn</h3><p>${b.gh}</p>${b.kien_thuc ? `<h3>Kiến thức</h3><p>${b.kien_thuc}</p>` : ''}<h3>Ví dụ</h3><div class="vidu">${vd}</div>
-    <p class="mo" style="font-size:13.5px">${laCpp() ? '⏱ C++: chương trình được dịch bằng g++ (-O2, C++17) trên máy chủ trực tuyến — cần mạng; mỗi test tối đa 1 giây (app nới tới 2 giây vì máy chủ dùng chung).' : '⏱ Python: chương trình chạy ngay trên trình duyệt (chậm hơn Python thật vài lần), mỗi test tối đa 6 giây.'}${b.thi ? ' Cô chấm bằng 20 test khác trên máy chấm thật, 1 giây/test.' : ''} Bộ test luyện mở cho em xem: bấm <b>🧪 Bộ test</b>.</p>`;
+    <p class="mo" style="font-size:13.5px">${laCpp() ? '⏱ C++: chương trình được dịch bằng g++ (-O2, C++17) trên máy chủ trực tuyến — cần mạng; mỗi test tối đa 1 giây (app nới tới 2 giây vì máy chủ dùng chung).' : '⏱ Python: chương trình chạy ngay trên trình duyệt (chậm hơn Python thật vài lần), mỗi test tối đa 6 giây.'}${b.thi ? ' Cô chấm bằng 20 test khác trên máy chấm thật, 1 giây/test.' : ''}${laGVDN() ? ' (Cô: bấm <b>🧪 Bộ test</b> để xem, chạy, tải toàn bộ test.)' : ' Test chấm giữ kín như đi thi — em chỉ thấy ví dụ; bấm <b>🧪 Tự thử test</b> để chạy với dữ liệu em tự nghĩ.'}</p>`;
   $('#tenTepPy').textContent = (b.thi && sbd() ? sbd() + '_' : '') + TEP(b) + '.' + DUOI();
   $('#tTepVao').textContent = TEP(b) + '.INP'; $('#tTepRa').textContent = TEP(b) + '.OUT';
   $('#maNguon').value = S.code[kh(b.id)] != null ? S.code[kh(b.id)] : codeMoi(b);
   if (tuyChon.code === 'mau' && loiGiaiBai(b)) $('#maNguon').value = loiGiaiBai(b);
   if (tuyChon.code === 'sai' && !laCpp()) $('#maNguon').value = MA_SAI[b.id] || $('#maNguon').value;
   $('#kiHieu').innerHTML = kiHieu().map((k, i) => `<button type="button" data-i="${i}" title="Chèn ${esc(k[1] === '    ' ? 'thụt lề' : k[0])}">${esc(k[0])}</button>`).join('');
-  $('#boTest').classList.add('an'); veBoTest(b);
+  $('#boTest').classList.add('an'); $('#boTest').dataset.bai = ''; $('#bBoTest').innerHTML = laGVDN() ? '🧪 Bộ test' : '🧪 Tự thử test'; veBoTest(b);
   capNhatSoDong();
   $('#chips').innerHTML = b.tests.map((t,i) => `<div class="chip" data-so="${i+1}" title="${esc(t.nhan)}">${i+1}</div>`).join('');
   $('#tongKet').innerHTML = ''; $('#ketQua').innerHTML = ''; $('#manHinh').style.display = 'none';
@@ -2148,35 +2149,63 @@ function lyDoNhan(n){ n = String(n || '').toLowerCase(); const d = [];
 // ---------- bộ test mở cho học sinh ----------
 const ketQuaGan = {};
 const KI_TT = {AC:'✅', WA:'❌', TLE:'⏱', RE:'💥', NO:'📄'};
-const DAN_TEST = `<div class="danTest"><b>✍️ Rèn thói quen người thi HSG: tự nghĩ test trước, xem test sau</b>
-  <p style="margin:6px 0">Đi thi, đề chỉ cho 1–2 ví dụ — test thật bị giấu. Ai tự nghĩ ra được test khó thì ít mất điểm oan. Trước khi mở bộ test, em tự hỏi:</p>
+const SO_VD = 2;   // học sinh chỉ thấy 2 test đầu (ví dụ trong đề); các test còn lại giữ kín như đi thi, chỉ tài khoản cô xem/tải
+const DAN_TEST = `<div class="danTest"><b>✍️ Test chấm được giữ kín — như đi thi thật</b>
+  <p style="margin:6px 0">Đi thi, đề chỉ cho 1–2 ví dụ, test thật bị giấu. Ai tự nghĩ ra được test khó thì ít mất điểm oan. Em tự hỏi:</p>
   <ul style="margin:4px 0 8px;padding-left:20px">
    <li><b>Nhỏ nhất:</b> n = 1, dãy một phần tử, xâu rỗng / một kí tự, số 0?</li>
    <li><b>Lớn nhất:</b> n và giá trị chạm giới hạn đề — có tràn số không (C++ cần <code>long long</code>)? Có chạy kịp 1 giây không?</li>
    <li><b>Đặc biệt:</b> số âm, toàn số bằng nhau, có số trùng, chưa sắp xếp / đã sắp xếp ngược, xâu có dấu cách, không có đáp án?</li>
   </ul>
-  <p style="margin:6px 0">Viết vào đây 2–3 test em nghĩ ra (đầu vào + kết quả em tính tay). Mở bộ test xong, em so xem mình đã nghĩ đủ các kiểu chưa:</p>`;
-function moBoTest(){ const b = baiHT; S.moTest = S.moTest || {}; S.tuTest = S.tuTest || {};
-  S.tuTest[b.id] = ($('#tuTest') ? $('#tuTest').value : '').slice(0, 3000); S.moTest[b.id] = 1; luu(); veBoTest(b); }
-function veBoTest(b){ const g = ketQuaGan[b.id + ':' + NN()] || [], tu = (S.tuTest || {})[b.id] || '';
-  if (!(S.moTest || {})[b.id]){
-    $('#boTest').innerHTML = DAN_TEST + `<textarea id="tuTest" rows="4" spellcheck="false" placeholder="VD: n = 1, a = [-5] → kết quả -5&#10;VD: n = 3, toàn số 10^9 → tổng 3000000000 (tràn int!)">${esc(tu)}</textarea>
-      <div class="hang" style="margin-top:8px"><button class="nut" onclick="moBoTest()">🧪 Em nghĩ xong — mở bộ test để so</button></div></div>`; return; }
-  $('#boTest').innerHTML = (tu.trim() ? `<div class="danTest"><b>✍️ Test em đã tự nghĩ:</b><pre style="margin:6px 0">${esc(tu)}</pre>So với bộ test dưới đây: <b>kiểu test nào em chưa nghĩ tới?</b> Ghi nhớ để lần sau tự nghĩ ra.</div>`
-      : `<div class="danTest">💡 Lần sau, trước khi mở bộ test, em thử tự nghĩ 2–3 test khó (nhỏ nhất · lớn nhất · đặc biệt) — đó là kĩ năng giúp em không mất điểm oan khi đi thi.</div>`)
+  <p style="margin:6px 0">Gõ dữ liệu vào em tự nghĩ (nội dung tệp <b>.INP</b>), tính tay kết quả, rồi bấm chạy để so với chương trình của em:</p>`;
+function veTuThu(b){ if ($('#tuTest') && $('#boTest').dataset.bai === b.id + ':' + NN()) return;
+  const tu = (S.tuTest || {})[b.id]; $('#boTest').dataset.bai = b.id + ':' + NN();
+  $('#boTest').innerHTML = DAN_TEST + `<textarea id="tuTest" rows="5" spellcheck="false">${esc(tu != null ? tu : (b.tests[0] ? b.tests[0].vao : ''))}</textarea>
+    <div class="hang" style="margin-top:8px"><button class="nut" id="bTuThu" onclick="chayTuThu()">▶ Chạy với dữ liệu này</button></div><pre id="tuThuRa" class="an" style="margin-top:8px;white-space:pre-wrap"></pre></div>`; }
+async function chayTuThu(){
+  if (dangChay || !baiHT) return; const b = baiHT, vao = $('#tuTest').value.replace(/\r/g, ''), o = $('#tuThuRa');
+  S.tuTest = S.tuTest || {}; S.tuTest[b.id] = vao.slice(0, 3000); luuCuc();
+  dangChay = true; $('#bTuThu').disabled = true; o.classList.remove('an'); o.textContent = laCpp() ? '⚙️ Đang dịch C++ trên máy chủ…' : 'Đang chạy…';
+  const dau = `▶ Chạy với dữ liệu em nhập (${TEN_NN()})\n`;
+  try {
+    if (laCpp()){
+      const r = await chayCpp(ta.value, TEP(b), [{vao: vao.endsWith('\n') ? vao : vao + '\n', ra: ''}], true);
+      if (r.loiDich != null){ o.classList.add('an'); $('#ketQua').innerHTML = hienLoiDich(r.loiDich); }
+      else { const x = r.kq[0] || {}; let s = dau + (x.ms != null ? `(chạy ${(x.ms / 1000).toFixed(2)} s)\n` : '');
+        if ([9, 14, 24].includes(x.sig) || x.ms > 2000) s += '⏱ Quá thời gian.\n'; else if (x.sig || x.ma) s += '💥 ' + boThe(dichTinHieu(x.sig, x.ma)) + '\n';
+        s += `— Kết quả của em${x.coOut ? ' (tệp ' + TEP(b) + '.OUT)' : ' (màn hình — chưa ghi tệp ' + TEP(b) + '.OUT)'} —\n` + rutGon(x.xem || '', 3000);
+        o.textContent = s; }
+    } else {
+      const r = await chayPython(ta.value, TEP(b), vao.endsWith('\n') ? vao : vao + '\n');
+      const tep = r.files ? Object.keys(r.files).find(k => k.toUpperCase() === TEP(b) + '.OUT') : null;
+      let s = dau + `(${(r.ms / 1000).toFixed(2)} s)\n`;
+      if (r.tle) s += '⏱ Quá thời gian.\n'; if (r.err) s += '❌ ' + r.err + '\n';
+      if (r.out) s += '— In ra màn hình —\n' + rutGon(r.out, 3000) + '\n';
+      if (tep) s += `— Tệp ${tep} —\n` + rutGon(r.files[tep], 3000); else if (!r.err) s += `(Chưa ghi tệp ${TEP(b)}.OUT)`;
+      o.textContent = s;
+    }
+  } catch(e){ o.textContent = dau + '⚠ ' + boThe(loiMang(e)); }
+  dangChay = false; $('#bTuThu').disabled = false;
+}
+// Che giá trị mong đợi trong lời nhận xét cho test kín (học sinh)
+const cheMongDoi = ly => String(ly || '').replace(/mong đợi <code>[\s\S]*?<\/code>, em ghi <code>[\s\S]*?<\/code>/g, 'kết quả của em chưa khớp đáp án')
+  .replace(/ \(mong đợi: <code>[\s\S]*?<\/code>\)/g, '').replace(/^Thừa dòng (\d+): <code>[\s\S]*?<\/code>\./, 'Thừa dòng $1.');
+function veBoTest(b){ if (!laGVDN()){ veTuThu(b); return; }
+  const g = ketQuaGan[b.id + ':' + NN()] || [];
+  $('#boTest').innerHTML = `<div class="danTest">🔒 <b>Chỉ tài khoản cô thấy phần này.</b> Học sinh chỉ thấy ${SO_VD} ví dụ trong đề; khi chấm sai test kín, học sinh chỉ biết test đó thuộc kiểu gì và lỗi loại gì, không thấy dữ liệu.</div>`
     + `<div class="hang" style="justify-content:space-between"><b>🧪 Bộ test luyện của bài (${b.tests.length} test)</b><button class="nut phu" style="min-height:32px;padding:4px 10px;font-size:13px" onclick="taiBoTest()">⬇ Tải cả bộ test</button></div>
-    <p class="mo" style="margin:4px 0;font-size:13.5px">Test mở để em tự kiểm tra từng trường hợp trước khi chấm.${b.thi ? ' Bài thi: cô chấm bằng 20 test khác cùng dạng.' : ''}</p>`
+    <p class="mo" style="margin:4px 0;font-size:13.5px">Test 1–${SO_VD} là ví dụ trong đề (học sinh thấy); test ${SO_VD + 1}–${b.tests.length} kín với học sinh.${b.thi ? ' Bài thi: máy chấm của cô còn 20 test khác trong thư mục test-cham.' : ''}</p>`
     + b.tests.map((t, i) => `<details><summary>${g[i] ? KI_TT[g[i]] || '•' : '•'} Test ${i+1} — ${esc(t.nhan || '')} <span class="mo" style="font-size:12.5px">(${t.vao.length >= 1000 ? Math.round(t.vao.length / 1000) + ' nghìn kí tự' : t.vao.length + ' kí tự'})</span></summary>
       <div class="ss"><div><div class="mo" style="font-size:12px">Đầu vào · ${TEP(b)}.INP</div><pre>${esc(rutGon(t.vao, 3000))}</pre></div><div><div class="mo" style="font-size:12px">Kết quả mong đợi · ${TEP(b)}.OUT</div><pre>${esc(rutGon(t.ra, 3000))}</pre></div></div>
       <div class="hang" style="margin-top:6px"><button class="nut phu" style="min-height:30px;padding:3px 10px;font-size:13px" onclick="chayMot(${i})">▶ Chạy test này</button><button class="nut phu" style="min-height:30px;padding:3px 10px;font-size:13px" onclick="taiTest(${i})">⬇ Tải ${TEP(b)}.INP</button></div></details>`).join(''); }
-function taiTest(i){ taiTep(TEP(baiHT) + '.INP', baiHT.tests[i].vao); }
-function taiBoTest(){ const b = baiHT; taiTep('bo-test-' + TEP(b) + '.txt', b.tests.map((t, i) => `===== TEST ${i+1}: ${t.nhan || ''} =====\n----- ${TEP(b)}.INP -----\n${t.vao}\n----- ${TEP(b)}.OUT (mong đợi) -----\n${t.ra}\n`).join('\n')); }
+function taiTest(i){ if (!laGVDN()) return; taiTep(TEP(baiHT) + '.INP', baiHT.tests[i].vao); }
+function taiBoTest(){ if (!laGVDN()) return; const b = baiHT; taiTep('bo-test-' + TEP(b) + '.txt', b.tests.map((t, i) => `===== TEST ${i+1}: ${t.nhan || ''} =====\n----- ${TEP(b)}.INP -----\n${t.vao}\n----- ${TEP(b)}.OUT (mong đợi) -----\n${t.ra}\n`).join('\n')); }
 $('#bBoTest').onclick = () => { const e = $('#boTest'); e.classList.toggle('an'); if (!e.classList.contains('an')) e.scrollIntoView({behavior:'smooth', block:'nearest'}); };
 
 // ---------- chạy một test (▶ Chạy ví dụ = test 1) ----------
 const boThe = h => String(h).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 async function chayMot(i){
-  if (dangChay || !baiHT) return; dangChay = true; $('#bChayVD').disabled = true;
+  if (dangChay || !baiHT || (i >= SO_VD && !laGVDN())) return; dangChay = true; $('#bChayVD').disabled = true;
   const b = baiHT, t = b.tests[i]; let s = `▶ Chạy test ${i+1}${t.nhan ? ' · ' + t.nhan : ''} (${TEN_NN()})\n`;
   $('#manHinh').style.display = 'block'; $('#manHinh').textContent = s + (laCpp() ? '⚙️ Đang dịch C++ trên máy chủ…' : 'Đang chạy…');
   $('#manHinh').scrollIntoView({behavior:'smooth', block:'nearest'});
@@ -2246,8 +2275,8 @@ async function cham(){
   else {
     const soat = dat < tong ? soatCode(code, b, kq) : [];
     $('#ketQua').innerHTML = (soat.length ? `<div class="the" style="padding:12px;margin:8px 0;border-color:rgba(74,168,255,.5)"><b>🔎 Chỗ cần xem lại trong code của em</b><ul style="margin:6px 0;padding-left:20px">${soat.map(x => `<li style="margin:3px 0">${x}</li>`).join('')}</ul><div class="mo" style="font-size:13px">App chỉ ra chỗ nghi sai để em tự sửa — không đưa lời giải. Sửa xong bấm Chấm lại.</div></div>` : '')
-      + kq.filter(x => x.tt !== 'AC').map(x => { const ld = lyDoNhan(x.t.nhan); return `<div class="loiThe ${x.tt}"><b>Test ${x.i+1} · ${TEN_TT[x.tt]}</b> <span class="mo">— ${esc(x.t.nhan)}</span><div style="margin-top:4px">${x.ly}</div>${ld ? `<div class="soat">🔎 ${ld}</div>` : ''}
-    <div class="ss"><div><div class="mo" style="font-size:12px">Đầu vào</div><pre>${esc(rutGon(x.t.vao, 300))}</pre></div><div><div class="mo" style="font-size:12px">Mong đợi</div><pre>${esc(rutGon(x.t.ra, 300))}</pre></div><div><div class="mo" style="font-size:12px">Của em</div><pre>${esc(rutGon(x.cuaEm || '', 300))}</pre></div></div></div>`; }).join('');
+      + kq.filter(x => x.tt !== 'AC').map(x => { const ld = lyDoNhan(x.t.nhan), kin = x.i >= SO_VD && !laGVDN(); return `<div class="loiThe ${x.tt}"><b>Test ${x.i+1} · ${TEN_TT[x.tt]}</b> <span class="mo">— ${esc(x.t.nhan)}${kin ? ' · 🔒 test kín' : ''}</span><div style="margin-top:4px">${kin ? cheMongDoi(x.ly) : x.ly}</div>${ld ? `<div class="soat">🔎 ${ld}</div>` : ''}
+    ${kin ? `<div class="mo" style="font-size:13px;margin-top:4px">Test kín — em không xem được dữ liệu. Hãy tự nghĩ một test cùng kiểu «${esc(x.t.nhan)}» rồi bấm <b>🧪 Tự thử test</b> để chạy.</div></div>` : `<div class="ss"><div><div class="mo" style="font-size:12px">Đầu vào</div><pre>${esc(rutGon(x.t.vao, 300))}</pre></div><div><div class="mo" style="font-size:12px">Mong đợi</div><pre>${esc(rutGon(x.t.ra, 300))}</pre></div><div><div class="mo" style="font-size:12px">Của em</div><pre>${esc(rutGon(x.cuaEm || '', 300))}</pre></div></div></div>`}`; }).join('');
   }
   if (dat < tong && goiYBai(b).length) $('#ketQua').insertAdjacentHTML('beforeend', `<div class="goiY">💡 Bí quá thì bấm <b>Gợi ý</b> — có ${goiYBai(b).length} gợi ý ${TEN_NN()} theo lỗi hay gặp của bài này.</div>`);
   if (dat === tong){ am('xong'); phaoGiay(); } else { am('sai'); $('#tongKet').classList.remove('rung'); void $('#tongKet').offsetWidth; $('#tongKet').classList.add('rung'); }
